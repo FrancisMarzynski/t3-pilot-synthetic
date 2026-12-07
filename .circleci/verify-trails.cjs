@@ -16,7 +16,7 @@ async function main() {
 
     const filters = page.locator('.filters button[data-filter]');
     const trails = page.locator('ul[aria-label="Demo trails"] > li');
-    const visibleCount = async () => trails.evaluateAll(rows => rows.filter(row => !row.hidden).length);
+    const visibleCount = async () => trails.filter({ visible: true }).count();
 
     assert.equal(await visibleCount(), 3, 'default All shows three trails');
     assert.equal(await page.locator('[data-filter="all"]').getAttribute('aria-pressed'), 'true');
