@@ -1,0 +1,27 @@
+version: 2.1
+
+jobs:
+  verify:
+    resource_class: small
+    environment:
+      PILOT_PIPELINE_SHA: << pipeline.git.revision >>
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - checkout
+      - run:
+          name: Install pinned browser check
+          command: npm install --prefix /tmp/playwright playwright@1.56.1 --no-save --package-lock=false
+      - run:
+          name: Verify trail filters in Chromium
+          command: |
+            test "$(git rev-parse HEAD)" = "$PILOT_PIPELINE_SHA"
+            NODE_PATH=/tmp/playwright/node_modules node .circleci/verify-trails.cjs
+      - store_artifacts:
+          path: artifacts
+          destination: trail-filter-verification
+
+workflows:
+  browser-verification:
+    jobs:
+      - verify
