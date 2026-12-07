@@ -10,13 +10,45 @@
   ul { padding: 0; list-style: none; }
   li { display: flex; justify-content: space-between; gap: .75rem; background: white; border: 1px solid #d5dfd6; border-radius: .5rem; margin-bottom: .75rem; padding: 1rem; }
   .status { font-weight: 600; }
+  .filters { display: flex; gap: .5rem; margin-bottom: 1rem; }
+  .filters button { font: inherit; background: white; color: #172620; border: 1px solid #d5dfd6; border-radius: .5rem; padding: .4rem .9rem; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: #172620; color: white; border-color: #172620; }
+  .filters button:focus-visible { outline: 3px solid #4a7c59; outline-offset: 2px; }
+  li[hidden] { display: none; }
 </style>
 <main>
   <h1>Trail status</h1>
+  <div class="filters" role="group" aria-label="Filter trails by status">
+    <button type="button" data-filter="all" aria-pressed="true">All</button>
+    <button type="button" data-filter="open" aria-pressed="false">Open</button>
+    <button type="button" data-filter="closed" aria-pressed="false">Closed</button>
+  </div>
   <ul aria-label="Demo trails">
-    <li><span>Juniper Loop</span><span class="status">Open</span></li>
-    <li><span>Moss Ridge</span><span class="status">Closed</span></li>
-    <li><span>Fern Crossing</span><span class="status">Open</span></li>
+    <li data-status="open"><span>Juniper Loop</span><span class="status">Open</span></li>
+    <li data-status="closed"><span>Moss Ridge</span><span class="status">Closed</span></li>
+    <li data-status="open"><span>Fern Crossing</span><span class="status">Open</span></li>
   </ul>
 </main>
+<script>
+  (function () {
+    var buttons = document.querySelectorAll('.filters button[data-filter]');
+    var items = document.querySelectorAll('ul[aria-label="Demo trails"] > li');
+    function applyFilter(filter) {
+      for (var i = 0; i < buttons.length; i++) {
+        var pressed = buttons[i].getAttribute('data-filter') === filter;
+        buttons[i].setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      }
+      for (var j = 0; j < items.length; j++) {
+        var show = filter === 'all' || items[j].getAttribute('data-status') === filter;
+        if (show) items[j].removeAttribute('hidden');
+        else items[j].setAttribute('hidden', '');
+      }
+    }
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].addEventListener('click', function (event) {
+        applyFilter(event.currentTarget.getAttribute('data-filter'));
+      });
+    }
+  })();
+</script>
 </html>
